@@ -1,0 +1,37 @@
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from routers import api_router
+from api import router as nessie_router  # Importar el router de api.py
+import uvicorn
+from config import settings
+
+# Create FastAPI instance
+app = FastAPI(
+    title=settings.API_TITLE,
+    description=settings.API_DESCRIPTION,
+    version=settings.API_VERSION,
+)
+
+# Configure CORS - allow all origins for public API access
+allowed_origins = ["*"]  # Allow all origins for public API access
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=allowed_origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# Include routers (SOLO UNA VEZ CADA UNO)
+app.include_router(api_router)
+app.include_router(nessie_router)  # Agregar el router de Nessie API
+
+# Root endpoint
+@app.get("/")
+async def root():
+    return {"message": "Welcome to HackMIT 2025 Backend API"}
+
+if __name__ == "__main__":
+    uvicorn.run(app, host=settings.HOST, port=settings.PORT, reload=settings.DEBUG)
